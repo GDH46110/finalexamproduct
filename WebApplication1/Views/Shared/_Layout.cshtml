@@ -9,256 +9,98 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <style>
-        :root {
-            --win-bg: #f0f0f0;
-            --win-surface: #ffffff;
-            --win-header: #f5f5f5;
-            --win-border: #cccccc;
-            --win-border-dark: #8c8c8c;
-            --win-accent: #0078d4;
-            --win-accent-hover: #106ebe;
-            --win-hover-bg: #e5f1fb;
-            --win-text: #1a1a1a;
-            --win-muted: #595959;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
         body {
-            background-color: var(--win-bg);
-            color: var(--win-text);
-            font-family: "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif;
+            background-color: #efefef;
+            color: #222;
+            font-family: "Microsoft JhengHei", "Segoe UI", sans-serif;
             font-size: 14px;
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
         }
 
-        /* 頂部 Windows 標題列 + 選單列 */
-        .win-titlebar {
+        .top-nav {
             background-color: #ffffff;
-            border-bottom: 1px solid #d9d9d9;
-            padding: 6px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 13px;
-            user-select: none;
+            border-bottom: 1px solid #cccccc;
         }
 
-        .win-titlebar-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            color: var(--win-text);
+        .top-nav .navbar-brand {
+            font-weight: bold;
+            font-size: 18px;
+            color: #222;
         }
 
-        .win-app-icon {
-            display: inline-block;
-            width: 14px;
-            height: 14px;
-            background: var(--win-accent);
-            border: 1px solid #005a9e;
+        .top-nav .nav-link {
+            color: #333;
+            padding: 8px 14px;
         }
 
-        .win-menubar {
-            background-color: #f8f8f8;
-            border-bottom: 1px solid var(--win-border);
-            padding: 0 12px;
-            display: flex;
-            align-items: center;
-            gap: 2px;
+        .top-nav .nav-link.active {
+            color: #0d6efd;
+            font-weight: bold;
         }
 
-        .win-menu-item {
-            display: inline-block;
-            padding: 6px 14px;
-            font-size: 13px;
-            color: var(--win-text);
-            text-decoration: none;
-            border-bottom: 2px solid transparent;
-        }
-
-        .win-menu-item:hover {
-            background-color: var(--win-hover-bg);
-            color: var(--win-text);
-        }
-
-        .win-menu-item.active {
+        .main-box {
             background-color: #ffffff;
-            border-bottom: 2px solid var(--win-accent);
-            color: var(--win-accent);
-            font-weight: 600;
+            border: 1px solid #cccccc;
+            padding: 16px;
         }
 
-        /* 標準 Windows 群組面板 */
-        .win-panel {
-            background-color: var(--win-surface);
-            border: 1px solid var(--win-border);
-            border-radius: 2px;
-        }
-
-        .win-panel-header {
-            background-color: var(--win-header);
-            border-bottom: 1px solid #dcdcdc;
-            padding: 6px 12px;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--win-text);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .win-panel-body {
-            padding: 12px;
-        }
-
-        /* 標準 Windows 按鈕 */
-        .win-btn {
-            display: inline-block;
-            background-color: #e1e1e1;
-            border: 1px solid #adadad;
-            border-radius: 2px;
-            color: var(--win-text);
-            font-size: 13px;
-            padding: 4px 14px;
-            line-height: 1.5;
-            cursor: pointer;
-            text-decoration: none;
-            transition: background-color 0.1s, border-color 0.1s;
-        }
-
-        .win-btn:hover:not(:disabled) {
-            background-color: var(--win-hover-bg);
-            border-color: var(--win-accent);
-            color: var(--win-text);
-        }
-
-        .win-btn:active:not(:disabled) {
-            background-color: #cce4f7;
-            border-color: #005499;
-        }
-
-        .win-btn:disabled {
-            background-color: #cccccc;
-            border-color: #bfbfbf;
-            color: #777777;
-            cursor: default;
-        }
-
-        .win-btn-primary {
-            background-color: var(--win-accent);
-            border-color: #005a9e;
-            color: #ffffff;
-        }
-
-        .win-btn-primary:hover:not(:disabled) {
-            background-color: var(--win-accent-hover);
-            border-color: #004578;
-            color: #ffffff;
-        }
-
-        .win-btn-sm {
-            padding: 2px 10px;
-            font-size: 12px;
-        }
-
-        /* 標準 Windows 輸入欄與下拉選單 */
-        .win-input,
-        .win-select {
+        .side-box {
             background-color: #ffffff;
-            border: 1px solid var(--win-border-dark);
-            border-radius: 2px;
-            padding: 4px 8px;
-            font-size: 13px;
-            color: var(--win-text);
-            outline: none;
-        }
-
-        .win-input:focus,
-        .win-select:focus {
-            border-color: var(--win-accent);
-            box-shadow: inset 0 0 0 1px var(--win-accent);
-        }
-
-        /* 標準 Windows 清單表格 */
-        .win-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
-        .win-table th {
-            background-color: #f3f3f3;
-            border-bottom: 1px solid var(--win-border);
-            padding: 5px 8px;
-            text-align: left;
-            font-weight: 600;
-            color: #333333;
-        }
-
-        .win-table td {
-            border-bottom: 1px solid #eaeaea;
-            padding: 5px 8px;
-            vertical-align: middle;
-        }
-
-        .win-table tbody tr:hover {
-            background-color: #f2f8fd;
-        }
-
-        .win-main {
-            flex: 1;
+            border: 1px solid #cccccc;
             padding: 14px;
-            max-width: 1220px;
-            width: 100%;
-            margin: 0 auto;
         }
 
-        /* 底部 Windows 狀態列 */
-        .win-statusbar {
-            background-color: #f3f3f3;
-            border-top: 1px solid var(--win-border);
-            padding: 4px 14px;
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            border-bottom: 1px solid #dddddd;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+        }
+
+        .bottom-bar {
+            margin-top: 20px;
+            padding: 6px 12px;
+            background-color: #e5e5e5;
+            border-top: 1px solid #cccccc;
             font-size: 12px;
-            color: var(--win-muted);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            color: #555;
         }
     </style>
 </head>
 <body>
-    <div class="win-titlebar">
-        <div class="win-titlebar-left">
-            <span class="win-app-icon"></span>
-            <span>六子棋 (Connect6) - 期末專題</span>
-        </div>
-        <span style="color: #666; font-size: 12px;">ASP.NET Core MVC</span>
+    <header>
+        <nav class="navbar navbar-expand-sm top-nav mb-3">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">六子棋</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navMenu">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                               asp-controller="Home" asp-action="Index">遊戲</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Mora" ? "active" : "")"
+                               asp-controller="Home" asp-action="Mora">猜拳</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Ranking" ? "active" : "")"
+                               asp-controller="Home" asp-action="Ranking">排行榜</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        @RenderBody()
     </div>
 
-    <nav class="win-menubar">
-        <a class="win-menu-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
-           asp-controller="Home" asp-action="Index">六子棋大廳</a>
-        <a class="win-menu-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Mora" ? "active" : "")"
-           asp-controller="Home" asp-action="Mora">剪刀石頭布</a>
-        <a class="win-menu-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Ranking" ? "active" : "")"
-           asp-controller="Home" asp-action="Ranking">高手排行榜</a>
-    </nav>
-
-    <main class="win-main">
-        @RenderBody()
-    </main>
-
-    <footer class="win-statusbar">
-        <span id="globalStatusLeft">就緒</span>
-        <span>六子棋系統（整合猜拳定先手與排行榜）</span>
-    </footer>
+    <div class="bottom-bar text-center">
+        <span id="globalStatusLeft">準備就緒</span>
+    </div>
 </body>
 </html>

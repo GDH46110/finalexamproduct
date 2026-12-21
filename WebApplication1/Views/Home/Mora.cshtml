@@ -1,56 +1,22 @@
 @{
-    ViewData["Title"] = "剪刀石頭布";
+    ViewData["Title"] = "猜拳遊戲";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="win-panel">
-            <div class="win-panel-header">
-                <span>猜拳遊戲（剪刀石頭布）</span>
-                <span style="font-weight: normal; color: #666;">WebApplication7 模組</span>
-            </div>
-            <div class="win-panel-body">
-                <table class="win-table mb-3">
-                    <thead>
-                        <tr>
-                            <th>項目</th>
-                            <th style="width: 120px;">分數</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>你的積分</td>
-                            <td><strong>@ViewBag.Msg2</strong></td>
-                        </tr>
-                        <tr>
-                            <td>電腦得分</td>
-                            <td><strong>@ViewBag.Msg3</strong></td>
-                        </tr>
-                    </tbody>
-                </table>
+<div class="main-box" style="max-width: 520px; margin: 0 auto;">
+    <h4 class="mb-3">猜拳遊戲</h4>
 
-                <div class="p-2 mb-3" style="background: #f5f9fd; border: 1px solid #b8d4ee; font-weight: 600;">
-                    @ViewBag.Msg
-                </div>
+    <p class="mb-1">你的積分：<strong>@ViewBag.Msg2</strong></p>
+    <p class="mb-3">電腦得分：<strong>@ViewBag.Msg3</strong></p>
 
-                <form action="/Home/Mora" method="post">
-                    <div class="mb-3 d-flex gap-4 align-items-center">
-                        <label style="cursor: pointer;">
-                            <input type="radio" name="YourChoice" value="1" checked /> 剪刀
-                        </label>
-                        <label style="cursor: pointer;">
-                            <input type="radio" name="YourChoice" value="2" /> 石頭
-                        </label>
-                        <label style="cursor: pointer;">
-                            <input type="radio" name="YourChoice" value="3" /> 布
-                        </label>
-                    </div>
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="win-btn win-btn-primary">出拳</button>
-                        <a asp-controller="Home" asp-action="Index" class="win-btn">返回六子棋大廳</a>
-                    </div>
-                </form>
-            </div>
+    <div class="alert alert-secondary py-2">@ViewBag.Msg</div>
+
+    <form action="/Home/Mora" method="post" class="mb-3">
+        <div class="mb-3">
+            <label class="me-3"><input type="radio" name="YourChoice" value="1" checked> 剪刀</label>
+            <label class="me-3"><input type="radio" name="YourChoice" value="2"> 石頭</label>
+            <label class="me-3"><input type="radio" name="YourChoice" value="3"> 布</label>
         </div>
-    </div>
+        <button type="submit" class="btn btn-primary btn-sm px-3">出拳</button>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm ms-1">回六子棋</a>
+    </form>
 </div>

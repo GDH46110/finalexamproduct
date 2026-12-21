@@ -1,6 +1,5 @@
-// 六子棋 GitHub Pages 靜態版共用狀態（對應原後端 HomeController 的猜拳與排行榜資料）
 window.Connect6Store = (function () {
-    const STORAGE_KEY = "connect6_finalexam_state_v1";
+    const STORAGE_KEY = "connect6_state_v2";
 
     function createDefaultState() {
         return {
@@ -9,14 +8,14 @@ window.Connect6Store = (function () {
             playerGameWins: 0,
             comGameWins: 0,
             playerStats: {
-                "棋聖阿明": { name: "棋聖阿明", wins: 5, bestMoves: 15, lastPlayed: Date.now() - 172800000 },
-                "六子達人小華": { name: "六子達人小華", wins: 3, bestMoves: 21, lastPlayed: Date.now() - 86400000 },
-                "新手小美": { name: "新手小美", wins: 1, bestMoves: 29, lastPlayed: Date.now() - 18000000 }
+                "小明": { name: "小明", wins: 3, bestMoves: 17, lastPlayed: Date.now() - 172800000 },
+                "小華": { name: "小華", wins: 2, bestMoves: 22, lastPlayed: Date.now() - 86400000 },
+                "阿哲": { name: "阿哲", wins: 1, bestMoves: 28, lastPlayed: Date.now() - 18000000 }
             },
             rankingDict: {
-                1: "棋聖阿明（5 勝）",
-                2: "六子達人小華（3 勝）",
-                3: "新手小美（1 勝）"
+                1: "小明 (3勝)",
+                2: "小華 (2勝)",
+                3: "阿哲 (1勝)"
             },
             recentMatches: []
         };
@@ -36,12 +35,9 @@ window.Connect6Store = (function () {
     function saveState(state) {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-            // 忽略無痕模式儲存限制
-        }
+        } catch (e) {}
     }
 
-    // 保留 WebApplication7 的勝負判定方法
     function whoWin(youSelect, comSelect) {
         if (youSelect === 1 && comSelect === 1) return "沒有人";
         if (youSelect === 1 && comSelect === 2) return "電腦";
@@ -97,8 +93,8 @@ window.Connect6Store = (function () {
 
         const rebuilt = {};
         list.forEach((p, idx) => {
-            const movesNote = p.bestMoves > 0 ? `，最快 ${p.bestMoves} 手` : "";
-            rebuilt[idx + 1] = `${p.name}（${p.wins} 勝${movesNote}）`;
+            const movesNote = p.bestMoves > 0 ? `, 最快${p.bestMoves}步` : "";
+            rebuilt[idx + 1] = `${p.name} (${p.wins}勝${movesNote})`;
         });
         state.rankingDict = rebuilt;
     }
@@ -147,7 +143,7 @@ window.Connect6Store = (function () {
         state.recentMatches.unshift({
             winner: w,
             loser: l,
-            mode: mode === "PvP" ? "雙人對戰" : "人機對戰",
+            mode: mode === "PvP" ? "雙人對戰" : "電腦對戰",
             totalMoves,
             firstPlayer,
             playedAt: formatTime(Date.now())
@@ -170,7 +166,7 @@ window.Connect6Store = (function () {
         const r = parseInt(rankNum, 10);
         const name = (playerName || "").trim();
         if (!Number.isInteger(r) || r <= 0 || !name) {
-            return { ok: false, message: "請輸入正確的名次（正整數）與玩家名稱！" };
+            return { ok: false, message: "請輸入正確的名次與名稱！" };
         }
         state.rankingDict[r] = name;
         saveState(state);

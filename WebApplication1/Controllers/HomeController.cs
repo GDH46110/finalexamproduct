@@ -19,16 +19,16 @@ namespace finalexamproduct.Controllers
         // ===== 融合自 WebApplication12（人口排名 -> 六子棋高手排名）=====
         static Dictionary<int, string> PlayerRanking = new()
         {
-            { 1, "棋聖阿明（5 勝）" },
-            { 2, "六子達人小華（3 勝）" },
-            { 3, "新手小美（1 勝）" }
+            { 1, "小明 (3勝)" },
+            { 2, "小華 (2勝)" },
+            { 3, "阿哲 (1勝)" }
         };
 
         static Dictionary<string, PlayerRankRecord> PlayerStats = new(StringComparer.OrdinalIgnoreCase)
         {
-            ["棋聖阿明"] = new PlayerRankRecord { Name = "棋聖阿明", Wins = 5, BestMoves = 15, LastPlayed = DateTime.Now.AddDays(-2) },
-            ["六子達人小華"] = new PlayerRankRecord { Name = "六子達人小華", Wins = 3, BestMoves = 21, LastPlayed = DateTime.Now.AddDays(-1) },
-            ["新手小美"] = new PlayerRankRecord { Name = "新手小美", Wins = 1, BestMoves = 29, LastPlayed = DateTime.Now.AddHours(-5) }
+            ["小明"] = new PlayerRankRecord { Name = "小明", Wins = 3, BestMoves = 17, LastPlayed = DateTime.Now.AddDays(-2) },
+            ["小華"] = new PlayerRankRecord { Name = "小華", Wins = 2, BestMoves = 22, LastPlayed = DateTime.Now.AddDays(-1) },
+            ["阿哲"] = new PlayerRankRecord { Name = "阿哲", Wins = 1, BestMoves = 28, LastPlayed = DateTime.Now.AddHours(-5) }
         };
 
         static List<MatchRecord> RecentMatches = new();
@@ -73,8 +73,8 @@ namespace finalexamproduct.Controllers
             int rank = 1;
             foreach (var p in sorted)
             {
-                string movesNote = p.BestMoves > 0 ? $"，最快 {p.BestMoves} 手" : "";
-                rebuilt[rank] = $"{p.Name}（{p.Wins} 勝{movesNote}）";
+                string movesNote = p.BestMoves > 0 ? $", 最快{p.BestMoves}步" : "";
+                rebuilt[rank] = $"{p.Name} ({p.Wins}勝{movesNote})";
                 rank++;
             }
 

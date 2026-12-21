@@ -1,389 +1,218 @@
 ﻿@model finalexamproduct.Models.Connect6DashboardViewModel
 @{
-    ViewData["Title"] = "六子棋對戰大廳";
+    ViewData["Title"] = "六子棋";
 }
 
 <style>
-    .toolbar-row {
+    .control-bar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #dddddd;
+    }
+
+    .mora-box {
+        background-color: #f8f9fa;
+        border: 1px solid #cccccc;
         padding: 8px 12px;
-        background-color: #f8f8f8;
-        border-bottom: 1px solid #dcdcdc;
-        font-size: 13px;
+        margin-bottom: 10px;
     }
 
-    .toolbar-divider {
-        width: 1px;
-        height: 20px;
-        background-color: #d0d0d0;
-    }
-
-    .mora-bar {
-        background-color: #f5f9fd;
-        border: 1px solid #b8d4ee;
-        padding: 10px 12px;
-        margin-bottom: 12px;
-        font-size: 13px;
-    }
-
-    .status-strip {
+    .info-line {
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: 8px;
-        background-color: #f5f5f5;
-        border: 1px solid #d4d4d4;
         padding: 6px 10px;
-        margin-bottom: 12px;
-        font-size: 13px;
-    }
-
-    .stone-dot {
-        display: inline-block;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        vertical-align: -1px;
-        margin-right: 5px;
-    }
-
-    .stone-dot-black {
-        background-color: #1a1a1a;
-        border: 1px solid #000000;
-    }
-
-    .stone-dot-white {
-        background-color: #ffffff;
-        border: 1px solid #555555;
-    }
-
-    .win-notice {
-        background-color: #dff6dd;
-        border: 1px solid #107c10;
-        color: #104a10;
-        padding: 8px 12px;
-        margin-bottom: 12px;
-        font-weight: 600;
-        font-size: 14px;
-    }
-
-    .board-frame {
-        display: inline-block;
-        background-color: #d9b675;
-        padding: 10px;
-        border: 2px solid #6b5335;
-        user-select: none;
+        margin-bottom: 10px;
+        background-color: #f5f5f5;
+        border: 1px solid #dddddd;
     }
 
     #board {
         border-collapse: collapse;
         margin: 0 auto;
+        background-color: #dcb35c;
+        border: 2px solid #555555;
+        user-select: none;
     }
 
     #board td {
-        width: 33px;
-        height: 33px;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #7a5c2e;
         padding: 0;
         position: relative;
         cursor: pointer;
+        text-align: center;
+        vertical-align: middle;
     }
 
-    #board td::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 50%;
-        height: 1px;
-        background: #5a4428;
-        z-index: 1;
-    }
-
-    #board td::after {
-        content: "";
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 50%;
-        width: 1px;
-        background: #5a4428;
-        z-index: 1;
-    }
-
-    #board tr:first-child td::after { top: 50%; }
-    #board tr:last-child td::after { bottom: 50%; }
-    #board td:first-child::before { left: 50%; }
-    #board td:last-child::before { right: 50%; }
-
-    .star-point {
-        position: absolute;
-        width: 6px;
-        height: 6px;
-        background: #3d2c18;
-        border-radius: 50%;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        z-index: 2;
-        pointer-events: none;
+    #board:not(.board-locked) td:not(.occupied):hover {
+        background-color: #cfa349;
     }
 
     #board.board-locked td {
         cursor: default;
     }
 
-    #board:not(.board-locked) td:not(.occupied):hover .hover-preview {
-        opacity: 0.4;
-    }
-
-    .hover-preview {
-        position: absolute;
+    .stone {
+        display: inline-block;
         width: 24px;
         height: 24px;
         border-radius: 50%;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        opacity: 0;
-        z-index: 3;
-        pointer-events: none;
-    }
-
-    .board-turn-black .hover-preview { background-color: #1a1a1a; }
-    .board-turn-white .hover-preview { background-color: #ffffff; border: 1px solid #777; }
-
-    .stone {
-        position: absolute;
-        width: 26px;
-        height: 26px;
-        border-radius: 50%;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        z-index: 4;
+        vertical-align: middle;
+        position: relative;
     }
 
     .stone-black {
-        background-color: #1e1e1e;
+        background-color: #111111;
         border: 1px solid #000000;
     }
 
     .stone-white {
-        background-color: #fafafa;
-        border: 1px solid #666666;
+        background-color: #ffffff;
+        border: 1px solid #555555;
     }
 
     .stone.last-move::after {
         content: "";
         position: absolute;
-        width: 7px;
-        height: 7px;
-        background-color: #d13438;
+        width: 6px;
+        height: 6px;
+        background-color: #dc3545;
+        border-radius: 50%;
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
     }
 
     .stone.win-stone {
-        outline: 3px solid #0078d4;
+        outline: 2px solid #dc3545;
         outline-offset: 1px;
-    }
-
-    .turn-highlight {
-        color: #0078d4;
-        font-weight: 700;
     }
 
     @@media (max-width: 768px) {
         #board td { width: 22px; height: 22px; }
-        .stone { width: 18px; height: 18px; }
-        .hover-preview { width: 16px; height: 16px; }
+        .stone { width: 16px; height: 16px; }
     }
 </style>
 
 <div class="row g-3">
-    <!-- 左側主視窗：工具列 + 猜拳列 + 棋盤 -->
     <div class="col-lg-8">
-        <div class="win-panel">
-            <div class="win-panel-header">
-                <span>六子棋對局視窗 (15 × 15)</span>
-                <span style="font-weight: normal; color: #666;">黑先 1 子，其餘回合各 2 子</span>
+        <div class="main-box">
+            <div class="control-bar">
+                <span>玩家：</span>
+                <input type="text" id="player1Name" class="form-control form-control-sm" style="width: 105px;" value="玩家1" maxlength="16" />
+
+                <span id="player2Label" style="display:none;">玩家2：</span>
+                <input type="text" id="player2Name" class="form-control form-control-sm" style="width: 105px; display:none;" value="玩家2" maxlength="16" />
+
+                <span>模式：</span>
+                <select id="gameMode" class="form-select form-select-sm" style="width: 110px;">
+                    <option value="PvE" selected>電腦對戰</option>
+                    <option value="PvP">雙人對戰</option>
+                </select>
+
+                <button id="undoBtn" type="button" class="btn btn-outline-secondary btn-sm" disabled>悔棋</button>
+                <button id="restartMoraBtn" type="button" class="btn btn-primary btn-sm">重新開始</button>
             </div>
 
-            <!-- 工具列 -->
-            <div class="toolbar-row">
-                <label>
-                    玩家：
-                    <input type="text" id="player1Name" class="win-input" style="width: 110px;" value="玩家1" maxlength="16" />
-                </label>
-                <label id="player2Box" style="display:none;">
-                    玩家 2：
-                    <input type="text" id="player2Name" class="win-input" style="width: 110px;" value="玩家2" maxlength="16" />
-                </label>
-                <label>
-                    模式：
-                    <select id="gameMode" class="win-select">
-                        <option value="PvE" selected>人機對戰</option>
-                        <option value="PvP">雙人對戰</option>
-                    </select>
-                </label>
-                <span class="toolbar-divider"></span>
-                <button id="undoBtn" type="button" class="win-btn" disabled>悔棋</button>
-                <button id="restartMoraBtn" type="button" class="win-btn win-btn-primary">重新猜拳開局</button>
+            <div id="moraPanel" class="mora-box">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span>先猜拳決定誰先下（贏的拿黑子）：</span>
+                    <button type="button" class="btn btn-outline-dark btn-sm mora-btn" data-choice="1">剪刀</button>
+                    <button type="button" class="btn btn-outline-dark btn-sm mora-btn" data-choice="2">石頭</button>
+                    <button type="button" class="btn btn-outline-dark btn-sm mora-btn" data-choice="3">布</button>
+                    <button id="skipMoraBtn" type="button" class="btn btn-secondary btn-sm">直接開始</button>
+                </div>
+                <div id="moraResultBox" class="mt-1 fw-bold"></div>
             </div>
 
-            <div class="win-panel-body">
-                <!-- 開局猜拳列（源自 WebApplication7） -->
-                <div id="moraPanel" class="mora-bar">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
-                        <strong>步驟 1：剪刀石頭布決定先後手（勝方執黑先下 1 子）</strong>
-                        <button id="skipMoraBtn" type="button" class="win-btn win-btn-sm">跳過猜拳（玩家黑先）</button>
-                    </div>
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <button type="button" class="win-btn mora-btn" data-choice="1">剪刀</button>
-                        <button type="button" class="win-btn mora-btn" data-choice="2">石頭</button>
-                        <button type="button" class="win-btn mora-btn" data-choice="3">布</button>
-                        <span id="moraResultBox" style="margin-left: 6px; font-weight: 600;"></span>
-                    </div>
+            <div class="info-line">
+                <div>
+                    <span id="turnBadge">等待猜拳</span>
+                    <span class="mx-2 text-muted">|</span>
+                    <span id="stonesLeftBadge" class="text-primary fw-bold">請先猜拳</span>
                 </div>
-
-                <!-- 狀態列 -->
-                <div class="status-strip">
-                    <div>
-                        <span id="turnBadge"><span class="stone-dot stone-dot-black"></span>等待猜拳決定先手</span>
-                        <span style="margin: 0 8px; color: #bbb;">|</span>
-                        <span id="stonesLeftBadge" class="turn-highlight">請先猜拳</span>
-                    </div>
-                    <div style="color: #555;">
-                        先手：<strong id="firstPlayerText">-</strong>
-                        <span style="margin: 0 6px; color: #bbb;">|</span>
-                        總手數：<strong id="moveCountText">0</strong>
-                    </div>
+                <div>
+                    先手：<span id="firstPlayerText">-</span>
+                    <span class="mx-1 text-muted">|</span>
+                    步數：<span id="moveCountText">0</span>
                 </div>
+            </div>
 
-                <!-- 勝負通知列 -->
-                <div id="winBanner" class="win-notice d-none"></div>
+            <div id="winBanner" class="alert alert-success py-2 d-none"></div>
 
-                <!-- 15x15 棋盤 -->
-                <div class="text-center overflow-auto py-1">
-                    <div class="board-frame">
-                        <table id="board" class="board-locked board-turn-black"></table>
-                    </div>
-                </div>
+            <div class="overflow-auto text-center">
+                <table id="board" class="board-locked"></table>
+            </div>
+
+            <div class="text-muted small mt-2 text-center">
+                規則：黑子第一手下 1 顆，之後雙方輪流每次下 2 顆，先連成 6 顆者獲勝。
             </div>
         </div>
     </div>
 
-    <!-- 右側資訊面板 -->
-    <div class="col-lg-4 d-flex flex-column gap-3">
-        <!-- 戰績摘要 -->
-        <div class="win-panel">
-            <div class="win-panel-header">
-                <span>戰績統計</span>
-            </div>
-            <div class="win-panel-body p-0">
-                <table class="win-table">
-                    <thead>
-                        <tr>
-                            <th>項目</th>
-                            <th style="width: 70px;">玩家</th>
-                            <th style="width: 70px;">電腦</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>六子棋勝場</td>
-                            <td><strong id="playerGameWins">@Model.PlayerGameWins</strong></td>
-                            <td><strong id="comGameWins">@Model.ComGameWins</strong></td>
-                        </tr>
-                        <tr>
-                            <td>猜拳累計積分</td>
-                            <td><strong id="yourMoraScore">@Model.YourMoraScore</strong></td>
-                            <td><strong id="comMoraScore">@Model.ComMoraScore</strong></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    <div class="col-lg-4">
+        <div class="side-box">
+            <div class="section-title">目前戰績</div>
+            <table class="table table-bordered table-sm mb-3">
+                <tbody>
+                    <tr>
+                        <td>六子棋勝場（玩家 : 電腦）</td>
+                        <td class="text-center" style="width: 90px;">
+                            <strong id="playerGameWins">@Model.PlayerGameWins</strong> : <strong id="comGameWins">@Model.ComGameWins</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>猜拳積分（玩家 : 電腦）</td>
+                        <td class="text-center">
+                            <strong id="yourMoraScore">@Model.YourMoraScore</strong> : <strong id="comMoraScore">@Model.ComMoraScore</strong>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-        <!-- 六子棋高手排行榜（源自 WebApplication12） -->
-        <div class="win-panel">
-            <div class="win-panel-header">
-                <span>高手排行榜</span>
-                <a asp-controller="Home" asp-action="Ranking" class="win-btn win-btn-sm">管理 / 新增</a>
+            <div class="section-title d-flex justify-content-between align-items-center">
+                <span>排行榜</span>
+                <a asp-controller="Home" asp-action="Ranking" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 12px;">新增名次</a>
             </div>
-            <div class="win-panel-body p-0">
-                <table class="win-table">
-                    <thead>
+            <table class="table table-bordered table-sm mb-3">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 72px;">名次</th>
+                        <th>玩家</th>
+                    </tr>
+                </thead>
+                <tbody id="rankingList">
+                    @foreach (var item in Model.RankingDict)
+                    {
                         <tr>
-                            <th style="width: 68px;">名次</th>
-                            <th>玩家與勝場</th>
+                            <td>第 @item.Key 名</td>
+                            <td>@item.Value</td>
                         </tr>
-                    </thead>
-                    <tbody id="rankingList">
-                        @foreach (var item in Model.RankingDict)
-                        {
-                            <tr>
-                                <td><strong>第 @item.Key 名</strong></td>
-                                <td>@item.Value</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                    }
+                </tbody>
+            </table>
 
-        <!-- 近期對局紀錄 -->
-        <div class="win-panel">
-            <div class="win-panel-header">
-                <span>近期對局紀錄</span>
-            </div>
-            <div class="win-panel-body p-0">
-                <table class="win-table">
-                    <thead>
-                        <tr>
-                            <th>對局結果</th>
-                            <th style="width: 64px;">手數</th>
-                        </tr>
-                    </thead>
-                    <tbody id="recentMatchList">
-                        @if (Model.RecentMatches.Count == 0)
-                        {
-                            <tr>
-                                <td colspan="2" style="color: #666;">尚無紀錄</td>
-                            </tr>
-                        }
-                        else
-                        {
-                            foreach (var m in Model.RecentMatches.Take(5))
-                            {
-                                <tr>
-                                    <td><strong>@m.Winner</strong> 勝 @m.Loser</td>
-                                    <td>@m.TotalMoves</td>
-                                </tr>
-                            }
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- 規則說明 -->
-        <div class="win-panel">
-            <div class="win-panel-header">
-                <span>遊戲規則說明</span>
-            </div>
-            <div class="win-panel-body" style="font-size: 13px; color: #333;">
-                <ol class="ps-3 mb-0" style="line-height: 1.6;">
-                    <li>開局先透過剪刀石頭布決定先後手，贏家執黑先下。</li>
-                    <li>第 1 手由黑棋下 1 子；第 2 手起雙方每回合輪流各下 2 子。</li>
-                    <li>率先於橫、直或斜向連成 6 子者獲勝，並自動更新排行榜。</li>
-                </ol>
-            </div>
+            <div class="section-title">對局紀錄</div>
+            <ul id="recentMatchList" class="ps-3 mb-0 small">
+                @if (Model.RecentMatches.Count == 0)
+                {
+                    <li class="text-muted">尚無對局紀錄</li>
+                }
+                else
+                {
+                    foreach (var m in Model.RecentMatches.Take(5))
+                    {
+                        <li>@m.Winner 勝 @m.Loser（@m.TotalMoves 步）</li>
+                    }
+                }
+            </ul>
         </div>
     </div>
 </div>
@@ -391,7 +220,6 @@
 <script>
     $(document).ready(function () {
         const BOARD_SIZE = 15;
-        const STAR_POINTS = new Set(["3,3", "3,11", "7,7", "11,3", "11,11"]);
         const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 
         let board = [];
@@ -402,7 +230,7 @@
         let currentColor = 1;
         let stonesLeftInTurn = 1;
         let blackOwner = "玩家1";
-        let whiteOwner = "電腦 AI";
+        let whiteOwner = "電腦";
         let humanColor = 1;
         let aiColor = 2;
         let firstPlayerLabel = "-";
@@ -418,7 +246,7 @@
         function getP2Name() {
             return getMode() === "PvP"
                 ? (($("#player2Name").val() || "玩家2").trim() || "玩家2")
-                : "電腦 AI";
+                : "電腦";
         }
 
         function initBoardDom() {
@@ -428,10 +256,6 @@
                 const $tr = $("<tr></tr>");
                 for (let c = 0; c < BOARD_SIZE; c++) {
                     const $td = $("<td></td>").attr("data-r", r).attr("data-c", c);
-                    if (STAR_POINTS.has(`${r},${c}`)) {
-                        $td.append('<span class="star-point"></span>');
-                    }
-                    $td.append('<span class="hover-preview"></span>');
                     $tr.append($td);
                 }
                 $table.append($tr);
@@ -447,15 +271,15 @@
             stonesLeftInTurn = 1;
             firstPlayerLabel = "-";
 
-            $("#board").addClass("board-locked").removeClass("board-turn-white").addClass("board-turn-black");
+            $("#board").addClass("board-locked");
             $("#moraPanel").show();
-            $("#moraResultBox").text("").css("color", "#1a1a1a");
+            $("#moraResultBox").text("").css("color", "#222");
             $("#winBanner").addClass("d-none").text("");
             $("#firstPlayerText").text("-");
             $("#moveCountText").text("0");
-            $("#turnBadge").html('<span class="stone-dot stone-dot-black"></span>等待猜拳決定先手');
+            $("#turnBadge").text("等待猜拳");
             $("#stonesLeftBadge").text("請先猜拳");
-            $("#globalStatusLeft").text("等待猜拳決定先後手");
+            $("#globalStatusLeft").text("準備就緒");
             $("#undoBtn").prop("disabled", true);
         }
 
@@ -494,24 +318,15 @@
 
         function updateTurnUI() {
             const owner = currentColor === 1 ? blackOwner : whiteOwner;
-            const dotClass = currentColor === 1 ? "stone-dot-black" : "stone-dot-white";
-            const colorName = currentColor === 1 ? "黑棋" : "白棋";
+            const colorName = currentColor === 1 ? "黑子" : "白子";
+            const leftText = aiThinking ? "電腦下棋中..." : `還可下 ${stonesLeftInTurn} 顆`;
 
-            $("#turnBadge").empty()
-                .append($(`<span class="stone-dot ${dotClass}"></span>`))
-                .append(document.createTextNode(`輪到：${owner}（${colorName}）`));
-
-            const leftText = aiThinking ? "電腦思考中..." : `本回合還需下 ${stonesLeftInTurn} 子`;
+            $("#turnBadge").text(`目前輪到：${owner}（${colorName}）`);
             $("#stonesLeftBadge").text(leftText);
-            $("#globalStatusLeft").text(`對局中 - 輪到 ${owner}（${colorName}），${leftText}`);
-
+            $("#globalStatusLeft").text(`輪到 ${owner}（${colorName}），${leftText}`);
             $("#moveCountText").text(moveHistory.length);
             $("#undoBtn").prop("disabled", !gameActive || aiThinking || moveHistory.length === 0);
-
-            $("#board")
-                .toggleClass("board-locked", !gameActive || aiThinking)
-                .toggleClass("board-turn-black", currentColor === 1)
-                .toggleClass("board-turn-white", currentColor === 2);
+            $("#board").toggleClass("board-locked", !gameActive || aiThinking);
         }
 
         function renderStone(r, c, color) {
@@ -543,9 +358,7 @@
                     nr -= dr;
                     nc -= dc;
                 }
-                if (line.length >= 6) {
-                    return line;
-                }
+                if (line.length >= 6) return line;
             }
             return null;
         }
@@ -566,9 +379,9 @@
 
             if (moveHistory.length >= BOARD_SIZE * BOARD_SIZE) {
                 gameActive = false;
-                $("#winBanner").removeClass("d-none").text("棋盤已滿，雙方和局。");
-                $("#stonesLeftBadge").text("對局結束");
-                $("#globalStatusLeft").text("對局結束 - 和局");
+                $("#winBanner").removeClass("d-none").text("棋盤下滿了，平手！");
+                $("#stonesLeftBadge").text("遊戲結束");
+                $("#globalStatusLeft").text("遊戲結束（平手）");
                 $("#board").addClass("board-locked");
                 return true;
             }
@@ -592,14 +405,14 @@
 
             const winnerName = winnerColor === 1 ? blackOwner : whiteOwner;
             const loserName = winnerColor === 1 ? whiteOwner : blackOwner;
-            const colorName = winnerColor === 1 ? "黑棋" : "白棋";
+            const colorName = winnerColor === 1 ? "黑子" : "白子";
 
             $("#winBanner")
                 .removeClass("d-none")
-                .text(`對局結束：${winnerName}（${colorName}）連成六子獲勝！（共 ${moveHistory.length} 手）`);
+                .text(`${winnerName}（${colorName}）獲勝！（共 ${moveHistory.length} 步）`);
 
-            $("#stonesLeftBadge").text("六子連線獲勝");
-            $("#globalStatusLeft").text(`對局結束 - ${winnerName} 獲勝`);
+            $("#stonesLeftBadge").text("已分出勝負");
+            $("#globalStatusLeft").text(`${winnerName} 獲勝`);
             $("#board").addClass("board-locked");
             $("#undoBtn").prop("disabled", true);
             $("#moveCountText").text(moveHistory.length);
@@ -628,20 +441,16 @@
             const $tbody = $("#rankingList").empty();
             ranking.forEach(item => {
                 const $tr = $("<tr></tr>");
-                $tr.append($("<td></td>").append($("<strong></strong>").text(`第 ${item.rank} 名`)));
+                $tr.append($("<td></td>").text(`第 ${item.rank} 名`));
                 $tr.append($("<td></td>").text(item.label));
                 $tbody.append($tr);
             });
         }
 
         function renderRecentMatches(matches) {
-            const $tbody = $("#recentMatchList").empty();
+            const $ul = $("#recentMatchList").empty();
             matches.slice(0, 5).forEach(m => {
-                const $tr = $("<tr></tr>");
-                const $td1 = $("<td></td>").append($("<strong></strong>").text(m.winner)).append(document.createTextNode(` 勝 ${m.loser}`));
-                $tr.append($td1);
-                $tr.append($("<td></td>").text(m.totalMoves));
-                $tbody.append($tr);
+                $ul.append($("<li></li>").text(`${m.winner} 勝 ${m.loser}（${m.totalMoves} 步）`));
             });
         }
 
@@ -657,9 +466,7 @@
                     nr += dr;
                     nc += dc;
                 }
-                if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === 0) {
-                    openEnds++;
-                }
+                if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === 0) openEnds++;
 
                 nr = r - dr;
                 nc = c - dc;
@@ -668,9 +475,7 @@
                     nr -= dr;
                     nc -= dc;
                 }
-                if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === 0) {
-                    openEnds++;
-                }
+                if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === 0) openEnds++;
 
                 if (count >= 6) total += 10000000;
                 else if (count === 5) total += openEnds > 0 ? 500000 : 10000;
@@ -742,19 +547,19 @@
                 }
                 placeStone(move[0], move[1]);
                 if (gameActive && currentColor === aiColor) {
-                    setTimeout(stepAi, 300);
+                    setTimeout(stepAi, 280);
                 } else {
                     aiThinking = false;
                     updateTurnUI();
                 }
             }
 
-            setTimeout(stepAi, 350);
+            setTimeout(stepAi, 320);
         }
 
         $("#gameMode").on("change", function () {
             const isPvP = $(this).val() === "PvP";
-            $("#player2Box").toggle(isPvP);
+            $("#player2Label, #player2Name").toggle(isPvP);
             resetToMoraPhase();
         });
 
@@ -771,19 +576,19 @@
                     const p2 = getP2Name();
 
                     if (res.winner === "沒有人") {
-                        $("#moraResultBox").css("color", "#8a5a00").text(`${res.message} 平手，請再猜一次。`);
+                        $("#moraResultBox").css("color", "#856404").text(`${res.message} 平手再猜一次`);
                     } else if (res.winner === "你") {
-                        $("#moraResultBox").css("color", "#107c10").text(`${res.message} 由 ${p1} 執黑先手。`);
+                        $("#moraResultBox").css("color", "#198754").text(`${res.message} ${p1} 先下`);
                         setTimeout(() => {
                             $("#moraPanel").hide();
-                            startConnect6Match(true, `${p1}（猜拳勝）`);
-                        }, 750);
+                            startConnect6Match(true, p1);
+                        }, 650);
                     } else {
-                        $("#moraResultBox").css("color", "#d13438").text(`${res.message} 由 ${p2} 執黑先手。`);
+                        $("#moraResultBox").css("color", "#dc3545").text(`${res.message} ${p2} 先下`);
                         setTimeout(() => {
                             $("#moraPanel").hide();
-                            startConnect6Match(false, `${p2}（猜拳勝）`);
-                        }, 750);
+                            startConnect6Match(false, p2);
+                        }, 650);
                     }
                 })
                 .always(function () {
@@ -794,7 +599,7 @@
         $("#skipMoraBtn").on("click", function () {
             const p1 = getP1Name();
             $("#moraPanel").hide();
-            startConnect6Match(true, `${p1}（直接先手）`);
+            startConnect6Match(true, p1);
         });
 
         $("#restartMoraBtn").on("click", function () {
@@ -829,12 +634,8 @@
 
             if (getMode() === "PvE") {
                 if (moveHistory.length === 1 && moveHistory[0].color === aiColor) return;
-                while (moveHistory.length > 0 && moveHistory[moveHistory.length - 1].color === aiColor) {
-                    popOne();
-                }
-                if (moveHistory.length > 0 && moveHistory[moveHistory.length - 1].color === humanColor) {
-                    popOne();
-                }
+                while (moveHistory.length > 0 && moveHistory[moveHistory.length - 1].color === aiColor) popOne();
+                if (moveHistory.length > 0 && moveHistory[moveHistory.length - 1].color === humanColor) popOne();
             } else {
                 popOne();
             }
