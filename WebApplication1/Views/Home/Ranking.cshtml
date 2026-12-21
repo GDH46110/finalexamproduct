@@ -1,79 +1,18 @@
 @model Dictionary<int, string>
-@using finalexamproduct.Models
 @{
     ViewData["Title"] = "排行榜";
-    var recentMatches = ViewBag.RecentMatches as List<MatchRecord> ?? new List<MatchRecord>();
 }
 
-<div class="row g-3">
-    <div class="col-md-7">
-        <div class="main-box">
-            <h4 class="mb-3">玩家排行榜</h4>
-
-            @if (TempData["RankMsg"] != null)
-            {
-                <div class="alert alert-info py-2">@TempData["RankMsg"]</div>
-            }
-
-            <form method="post" action="/Home/Add" class="mb-3 d-flex flex-wrap align-items-center gap-2">
-                <span>增加第</span>
-                <input type="number" min="1" name="rank" class="form-control form-control-sm" style="width: 70px;" required />
-                <span>名，名稱：</span>
-                <input type="text" name="playerName" class="form-control form-control-sm" style="width: 150px;" required />
-                <button type="submit" class="btn btn-primary btn-sm">送出</button>
-            </form>
-
-            <table class="table table-bordered table-sm mb-3">
-                <thead class="table-light">
-                    <tr>
-                        <th style="width: 90px;">名次</th>
-                        <th>玩家</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        <tr>
-                            <td>第 @item.Key 名</td>
-                            <td>@item.Value</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-
-            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm">回六子棋</a>
-        </div>
-    </div>
-
-    <div class="col-md-5">
-        <div class="side-box">
-            <div class="section-title">對局紀錄</div>
-            @if (recentMatches.Count == 0)
-            {
-                <p class="text-muted mb-0">目前還沒有對局紀錄。</p>
-            }
-            else
-            {
-                <table class="table table-bordered table-sm mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>勝方</th>
-                            <th>敗方</th>
-                            <th>步數</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var m in recentMatches)
-                        {
-                            <tr>
-                                <td>@m.Winner</td>
-                                <td>@m.Loser</td>
-                                <td>@m.TotalMoves</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            }
-        </div>
-    </div>
-</div>
+<h3>六子棋排行榜</h3>
+<form method="post" action="/Home/Add">
+    增加第 <input type="text" name="rank" style="width:60px;" /> 名<br />
+    名稱 <input type="text" name="nation" style="width:140px; margin-top:4px;" /><br />
+    <button type="submit" style="margin-top:6px;">送出</button>
+</form>
+<br />
+<ul>
+    @foreach (var item in Model)
+    {
+        <li>第 @item.Key 名：@item.Value</li>
+    }
+</ul>

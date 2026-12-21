@@ -6,37 +6,26 @@ namespace finalexamproduct.Controllers
 {
     public class HomeController : Controller
     {
-        private static readonly object _lock = new();
-
-        // ===== 融合自 WebApplication7（剪刀石頭布）=====
         static int YourScore = 0;
         static int ComScore = 0;
 
-        // ===== 六子棋對戰總戰績 =====
-        static int PlayerGameWins = 0;
-        static int ComGameWins = 0;
-
-        // ===== 融合自 WebApplication12（人口排名 -> 六子棋高手排名）=====
-        static Dictionary<int, string> PlayerRanking = new()
+        static Dictionary<int, string> RankList = new Dictionary<int, string>
         {
-            { 1, "小明 (3勝)" },
-            { 2, "小華 (2勝)" },
-            { 3, "阿哲 (1勝)" }
+            { 1, "陳大頭 (3勝)" },
+            { 2, "王阿花 (2勝)" },
+            { 3, "張三 (1勝)" }
         };
 
-        static Dictionary<string, PlayerRankRecord> PlayerStats = new(StringComparer.OrdinalIgnoreCase)
+        static Dictionary<string, int> WinCount = new Dictionary<string, int>
         {
-            ["小明"] = new PlayerRankRecord { Name = "小明", Wins = 3, BestMoves = 17, LastPlayed = DateTime.Now.AddDays(-2) },
-            ["小華"] = new PlayerRankRecord { Name = "小華", Wins = 2, BestMoves = 22, LastPlayed = DateTime.Now.AddDays(-1) },
-            ["阿哲"] = new PlayerRankRecord { Name = "阿哲", Wins = 1, BestMoves = 28, LastPlayed = DateTime.Now.AddHours(-5) }
+            { "陳大頭", 3 },
+            { "王阿花", 2 },
+            { "張三", 1 }
         };
 
-        static List<MatchRecord> RecentMatches = new();
-
-        // 保留 WebApplication7 的勝負判定方法
-        public string WhoWin(int YouSelect, int ComSelect)
+        public String WhoWin(int YouSelect, int ComSelect)
         {
-            string winner = "";
+            String winner = "";
             if ((YouSelect == 1) && (ComSelect == 1)) { winner = "沒有人"; }
             if ((YouSelect == 1) && (ComSelect == 2)) { winner = "電腦"; }
             if ((YouSelect == 1) && (ComSelect == 3)) { winner = "你"; }
@@ -49,246 +38,120 @@ namespace finalexamproduct.Controllers
             return winner;
         }
 
-        // 保留 WebApplication7 的拳種轉換方法
-        public string ConvertSymbol(int select)
+        public String ConvertSymbol(int select)
         {
-            return select switch
+            String z = "";
+            switch (select)
             {
-                1 => "剪刀",
-                2 => "石頭",
-                3 => "布",
-                _ => "?"
-            };
-        }
-
-        private static void RebuildRankingDictLocked()
-        {
-            var sorted = PlayerStats.Values
-                .OrderByDescending(p => p.Wins)
-                .ThenBy(p => p.BestMoves == 0 ? int.MaxValue : p.BestMoves)
-                .ThenByDescending(p => p.LastPlayed)
-                .ToList();
-
-            var rebuilt = new Dictionary<int, string>();
-            int rank = 1;
-            foreach (var p in sorted)
-            {
-                string movesNote = p.BestMoves > 0 ? $", 最快{p.BestMoves}步" : "";
-                rebuilt[rank] = $"{p.Name} ({p.Wins}勝{movesNote})";
-                rank++;
+                case 1: z = "剪刀"; break;
+                case 2: z = "石頭"; break;
+                case 3: z = "布"; break;
+                default: z = "?"; break;
             }
-
-            PlayerRanking = rebuilt;
+            return z;
         }
 
-        private Connect6DashboardViewModel BuildDashboardModel()
-        {
-            lock (_lock)
-            {
-                return new Connect6DashboardViewModel
-                {
-                    YourMoraScore = YourScore,
-                    ComMoraScore = ComScore,
-                    PlayerGameWins = PlayerGameWins,
-                    ComGameWins = ComGameWins,
-                    RankingDict = PlayerRanking.OrderBy(kv => kv.Key).ToDictionary(kv => kv.Key, kv => kv.Value),
-                    DetailedRankings = PlayerStats.Values
-                        .OrderByDescending(p => p.Wins)
-                        .ThenBy(p => p.BestMoves == 0 ? int.MaxValue : p.BestMoves)
-                        .ToList(),
-                    RecentMatches = RecentMatches.Take(10).ToList()
-                };
-            }
-        }
-
-        // 主畫面：六子棋整合大廳（含開局猜拳 + 15x15 六子棋 + 即時排行榜）
         public IActionResult Index()
         {
-            return View(BuildDashboardModel());
+            ViewBag.YourScore = YourScore;
+            ViewBag.ComScore = ComScore;
+            return View(RankList);
         }
 
-        // ===== API：開局猜拳定先後手（融合自 WebApplication7）=====
         [HttpPost]
         public IActionResult PlayMoraApi(int yourChoice)
         {
-            if (yourChoice < 1 || yourChoice > 3)
+            Random y = new Random();
+            int comChoice = y.Next(3) + 1;
+            string winner = WhoWin(yourChoice, comChoice);
+            if (winner == "你") { YourScore++; }
+            if (winner == "電腦") { ComScore++; }
+
+            string msg = "你出" + ConvertSymbol(yourChoice) + "，電腦出" + ConvertSymbol(comChoice) + "。贏的是" + winner;
+            return Json(new
             {
-                return BadRequest(new { error = "請選擇 1(剪刀)、2(石頭) 或 3(布)" });
-            }
-
-            MoraResult result;
-            lock (_lock)
-            {
-                int computerChoice = Random.Shared.Next(1, 4);
-                string winner = WhoWin(yourChoice, computerChoice);
-                if (winner == "你") { YourScore++; }
-                if (winner == "電腦") { ComScore++; }
-
-                string yourSym = ConvertSymbol(yourChoice);
-                string comSym = ConvertSymbol(computerChoice);
-                string msg = $"你出{yourSym}，電腦出{comSym}。贏的是{winner}！";
-
-                result = new MoraResult
-                {
-                    YourChoice = yourChoice,
-                    YourSymbol = yourSym,
-                    ComputerChoice = computerChoice,
-                    ComputerSymbol = comSym,
-                    Winner = winner,
-                    Message = msg,
-                    YourMoraScore = YourScore,
-                    ComMoraScore = ComScore
-                };
-            }
-
-            return Json(result);
+                winner = winner,
+                message = msg,
+                yourScore = YourScore,
+                comScore = ComScore
+            });
         }
 
-        // ===== API：六子棋勝場寫入排行榜（融合自 WebApplication12）=====
         [HttpPost]
         public IActionResult RecordWin([FromBody] RecordWinRequest req)
         {
-            if (req == null || string.IsNullOrWhiteSpace(req.WinnerName))
+            string name = (req.WinnerName ?? "").Trim();
+            if (name != "")
             {
-                return BadRequest(new { error = "缺少勝者名稱" });
-            }
-
-            string winnerName = req.WinnerName.Trim();
-            string loserName = string.IsNullOrWhiteSpace(req.LoserName) ? "對手" : req.LoserName.Trim();
-
-            lock (_lock)
-            {
-                if (winnerName.Contains("電腦"))
+                if (WinCount.ContainsKey(name))
                 {
-                    ComGameWins++;
+                    WinCount[name] = WinCount[name] + 1;
                 }
                 else
                 {
-                    PlayerGameWins++;
+                    WinCount.Add(name, 1);
                 }
 
-                if (PlayerStats.TryGetValue(winnerName, out var existing))
+                var sorted = WinCount.OrderByDescending(x => x.Value).ToList();
+                RankList.Clear();
+                int r = 1;
+                foreach (var item in sorted)
                 {
-                    existing.Wins++;
-                    if (req.TotalMoves > 0 && (existing.BestMoves == 0 || req.TotalMoves < existing.BestMoves))
-                    {
-                        existing.BestMoves = req.TotalMoves;
-                    }
-                    existing.LastPlayed = DateTime.Now;
+                    RankList.Add(r, item.Key + " (" + item.Value + "勝)");
+                    r++;
                 }
-                else
-                {
-                    PlayerStats[winnerName] = new PlayerRankRecord
-                    {
-                        Name = winnerName,
-                        Wins = 1,
-                        BestMoves = req.TotalMoves,
-                        LastPlayed = DateTime.Now
-                    };
-                }
-
-                RebuildRankingDictLocked();
-
-                RecentMatches.Insert(0, new MatchRecord
-                {
-                    Winner = winnerName,
-                    Loser = loserName,
-                    Mode = req.Mode == "PvP" ? "雙人對戰" : "人機對戰",
-                    TotalMoves = req.TotalMoves,
-                    FirstPlayer = req.FirstPlayer,
-                    PlayedAt = DateTime.Now
-                });
-                if (RecentMatches.Count > 20)
-                {
-                    RecentMatches.RemoveAt(RecentMatches.Count - 1);
-                }
-
-                return Json(new
-                {
-                    playerGameWins = PlayerGameWins,
-                    comGameWins = ComGameWins,
-                    ranking = PlayerRanking.OrderBy(kv => kv.Key).Select(kv => new { rank = kv.Key, label = kv.Value }),
-                    recentMatches = RecentMatches.Take(6).Select(m => new
-                    {
-                        winner = m.Winner,
-                        loser = m.Loser,
-                        mode = m.Mode,
-                        totalMoves = m.TotalMoves,
-                        firstPlayer = m.FirstPlayer,
-                        playedAt = m.PlayedAt.ToString("HH:mm:ss")
-                    })
-                });
             }
+
+            var list = new List<object>();
+            foreach (var kv in RankList)
+            {
+                list.Add(new { rank = kv.Key, name = kv.Value });
+            }
+            return Json(list);
         }
 
-        // ===== 獨立頁面：剪刀石頭布（完整保留 WebApplication7 路由與功能）=====
-        [HttpGet]
         public IActionResult Mora()
         {
-            lock (_lock)
-            {
-                ViewBag.Msg = "來比比看！";
-                ViewBag.Msg2 = YourScore;
-                ViewBag.Msg3 = ComScore;
-            }
+            ViewBag.Msg = "來比比看！";
+            ViewBag.Msg2 = YourScore;
+            ViewBag.Msg3 = ComScore;
             return View();
         }
 
         [HttpPost]
         public IActionResult Mora(int YourChoice)
         {
-            lock (_lock)
-            {
-                ViewBag.Msg = "你出" + ConvertSymbol(YourChoice);
-                int ComputerChoice = Random.Shared.Next(1, 4);
-                ViewBag.Msg = ViewBag.Msg + ", 電腦出" + ConvertSymbol(ComputerChoice);
-                string Winner = WhoWin(YourChoice, ComputerChoice);
-                ViewBag.Msg = ViewBag.Msg + "。贏的是" + Winner;
-                if (Winner == "你") { YourScore++; }
-                if (Winner == "電腦") { ComScore++; }
-                ViewBag.Msg2 = YourScore;
-                ViewBag.Msg3 = ComScore;
-            }
+            ViewBag.Msg = "你出" + ConvertSymbol(YourChoice);
+            Random y = new Random();
+            int ComputerChoice = y.Next(3) + 1;
+            ViewBag.Msg = ViewBag.Msg + ", 電腦出" + ConvertSymbol(ComputerChoice);
+            string Winner = WhoWin(YourChoice, ComputerChoice);
+            ViewBag.Msg = ViewBag.Msg + "。贏的是" + Winner;
+            if (Winner == "你") { YourScore++; }
+            if (Winner == "電腦") { ComScore++; }
+            ViewBag.Msg2 = YourScore;
+            ViewBag.Msg3 = ComScore;
             return View();
         }
 
-        // ===== 獨立頁面：六子棋高手排行榜（完整保留 WebApplication12 Dictionary<int, string> 架構）=====
-        [HttpGet]
         public IActionResult Ranking()
         {
-            Dictionary<int, string> snapshot;
-            lock (_lock)
-            {
-                snapshot = PlayerRanking.OrderBy(kv => kv.Key).ToDictionary(kv => kv.Key, kv => kv.Value);
-                ViewBag.RecentMatches = RecentMatches.Take(10).ToList();
-            }
-            return View(snapshot);
+            return View(RankList);
         }
 
-        // 保留 WebApplication12 的 Add Action，並防呆避免重複名次拋例外
         [HttpPost]
         public IActionResult Add()
         {
-            string rankRaw = Request.Form["rank"].ToString().Trim();
-            string nameRaw = Request.Form["playerName"].ToString().Trim();
-            if (string.IsNullOrEmpty(nameRaw))
+            int r = Convert.ToInt16(Request.Form["rank"].ToString());
+            string name = Request.Form["nation"].ToString();
+            if (RankList.ContainsKey(r))
             {
-                nameRaw = Request.Form["nation"].ToString().Trim();
-            }
-
-            if (int.TryParse(rankRaw, out int rankNum) && rankNum > 0 && !string.IsNullOrWhiteSpace(nameRaw))
-            {
-                lock (_lock)
-                {
-                    PlayerRanking[rankNum] = nameRaw;
-                }
-                TempData["RankMsg"] = $"已登錄第 {rankNum} 名：{nameRaw}";
+                RankList[r] = name;
             }
             else
             {
-                TempData["RankMsg"] = "請輸入正確的名次（正整數）與玩家名稱！";
+                RankList.Add(r, name);
             }
-
             return RedirectToAction("Ranking");
         }
 

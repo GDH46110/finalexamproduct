@@ -2,21 +2,13 @@
     ViewData["Title"] = "猜拳遊戲";
 }
 
-<div class="main-box" style="max-width: 520px; margin: 0 auto;">
-    <h4 class="mb-3">猜拳遊戲</h4>
-
-    <p class="mb-1">你的積分：<strong>@ViewBag.Msg2</strong></p>
-    <p class="mb-3">電腦得分：<strong>@ViewBag.Msg3</strong></p>
-
-    <div class="alert alert-secondary py-2">@ViewBag.Msg</div>
-
-    <form action="/Home/Mora" method="post" class="mb-3">
-        <div class="mb-3">
-            <label class="me-3"><input type="radio" name="YourChoice" value="1" checked> 剪刀</label>
-            <label class="me-3"><input type="radio" name="YourChoice" value="2"> 石頭</label>
-            <label class="me-3"><input type="radio" name="YourChoice" value="3"> 布</label>
-        </div>
-        <button type="submit" class="btn btn-primary btn-sm px-3">出拳</button>
-        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm ms-1">回六子棋</a>
-    </form>
-</div>
+<h3>猜拳遊戲</h3>
+<h4>你的積分 <span>@ViewBag.Msg2</span></h4>
+<h4>電腦得分 <span>@ViewBag.Msg3</span></h4>
+<h5>@ViewBag.Msg</h5>
+<form action="/Home/Mora" method="post">
+    <label><input type="radio" name="YourChoice" value="1" checked> 剪刀</label>
+    <label><input type="radio" name="YourChoice" value="2"> 石頭</label>
+    <label><input type="radio" name="YourChoice" value="3"> 布</label>
+    <button type="submit">出拳</button>
+</form>

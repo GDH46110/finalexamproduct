@@ -1,559 +1,392 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>六子棋</title>
+    <title>六子棋 - finalexamproduct</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <link href="./style.css?v=2" rel="stylesheet" />
-    <script src="./shared.js?v=2"></script>
+    <style>
+        #board {
+            border-collapse: collapse;
+            background-color: #deb887;
+            margin-top: 10px;
+        }
+
+        #board tr td {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #666;
+            text-align: center;
+            vertical-align: middle;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        #board tr td:hover {
+            background-color: #d2a66e;
+        }
+
+        .black-stone {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: #111;
+        }
+
+        .white-stone {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: #fff;
+            border: 1px solid #444;
+        }
+    </style>
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm top-nav mb-3">
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom mb-3">
             <div class="container">
-                <a class="navbar-brand" href="./index.html">六子棋</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navMenu">
+                <a class="navbar-brand" href="index.html">六子棋</a>
+                <div class="navbar-collapse">
                     <ul class="navbar-nav">
-                        <li class="nav-item"><a class="nav-link active" href="./index.html">遊戲</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./mora.html">猜拳</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./ranking.html">排行榜</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="index.html">六子棋</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="mora.html">猜拳</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="ranking.html">排行榜</a></li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
 
-    <div class="container mb-4">
-        <div class="row g-3">
-            <div class="col-lg-8">
-                <div class="main-box">
-                    <div class="control-bar">
-                        <span>玩家：</span>
-                        <input type="text" id="player1Name" class="form-control form-control-sm" style="width: 105px;" value="玩家1" maxlength="16" />
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <h3>六子棋</h3>
 
-                        <span id="player2Label" style="display:none;">玩家2：</span>
-                        <input type="text" id="player2Name" class="form-control form-control-sm" style="width: 105px; display:none;" value="玩家2" maxlength="16" />
-
-                        <span>模式：</span>
-                        <select id="gameMode" style="height: 31px; padding: 2px 8px; border: 1px solid #ced4da; border-radius: 4px;">
-                            <option value="PvE" selected>電腦對戰</option>
-                            <option value="PvP">雙人對戰</option>
-                        </select>
-
-                        <button id="undoBtn" type="button" class="btn btn-outline-secondary btn-sm" disabled>悔棋</button>
-                        <button id="restartMoraBtn" type="button" class="btn btn-primary btn-sm">重新開始</button>
-                    </div>
-
-                    <div id="moraPanel" class="mora-box">
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <span>先猜拳決定誰先下（贏的拿黑子）：</span>
-                            <button type="button" class="btn btn-outline-dark btn-sm mora-btn" data-choice="1">剪刀</button>
-                            <button type="button" class="btn btn-outline-dark btn-sm mora-btn" data-choice="2">石頭</button>
-                            <button type="button" class="btn btn-outline-dark btn-sm mora-btn" data-choice="3">布</button>
-                            <button id="skipMoraBtn" type="button" class="btn btn-secondary btn-sm">直接開始</button>
-                        </div>
-                        <div id="moraResultBox" class="mt-1 fw-bold"></div>
-                    </div>
-
-                    <div class="info-line">
-                        <div>
-                            <span id="turnBadge">等待猜拳</span>
-                            <span class="mx-2 text-muted">|</span>
-                            <span id="stonesLeftBadge" class="text-primary fw-bold">請先猜拳</span>
-                        </div>
-                        <div>
-                            先手：<span id="firstPlayerText">-</span>
-                            <span class="mx-1 text-muted">|</span>
-                            步數：<span id="moveCountText">0</span>
-                        </div>
-                    </div>
-
-                    <div id="winBanner" class="alert alert-success py-2 d-none"></div>
-
-                    <div class="overflow-auto text-center">
-                        <table id="board" class="board-locked"></table>
-                    </div>
-
-                    <div class="text-muted small mt-2 text-center">
-                        規則：黑子第一手下 1 顆，之後雙方輪流每次下 2 顆，先連成 6 顆者獲勝。
-                    </div>
+                <div class="mb-2">
+                    玩家名稱：<input type="text" id="playerName" value="Player1" style="width: 110px;" />
+                    模式：
+                    <select id="mode">
+                        <option value="com">電腦對戰</option>
+                        <option value="pvp">雙人對戰</option>
+                    </select>
+                    <button id="resetBtn" type="button">重新開始</button>
                 </div>
+
+                <div id="moraArea" style="background:#f4f4f4; border:1px solid #ccc; padding:8px; margin-bottom:8px;">
+                    <span>先猜拳決定誰先下（贏的人拿黑子先下 1 顆）：</span>
+                    <button type="button" class="moraBtn" data-val="1">剪刀</button>
+                    <button type="button" class="moraBtn" data-val="2">石頭</button>
+                    <button type="button" class="moraBtn" data-val="3">布</button>
+                    <span class="ms-2">(猜拳比數：<span id="myScore">0</span> : <span id="cScore">0</span>)</span>
+                    <div id="moraMsg" style="margin-top:4px; color:blue;"></div>
+                </div>
+
+                <div id="statusText" style="font-weight:bold; margin-bottom:6px;">
+                    請先猜拳決定先後手
+                </div>
+
+                <table id="board"></table>
             </div>
 
-            <div class="col-lg-4">
-                <div class="side-box">
-                    <div class="section-title">目前戰績</div>
-                    <table class="table table-bordered table-sm mb-3">
-                        <tbody>
-                            <tr>
-                                <td>六子棋勝場（玩家 : 電腦）</td>
-                                <td class="text-center" style="width: 90px;">
-                                    <strong id="playerGameWins">0</strong> : <strong id="comGameWins">0</strong>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>猜拳積分（玩家 : 電腦）</td>
-                                <td class="text-center">
-                                    <strong id="yourMoraScore">0</strong> : <strong id="comMoraScore">0</strong>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <div class="section-title d-flex justify-content-between align-items-center">
-                        <span>排行榜</span>
-                        <a href="./ranking.html" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 12px;">新增名次</a>
-                    </div>
-                    <table class="table table-bordered table-sm mb-3">
-                        <thead class="table-light">
-                            <tr>
-                                <th style="width: 72px;">名次</th>
-                                <th>玩家</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rankingList"></tbody>
-                    </table>
-
-                    <div class="section-title">對局紀錄</div>
-                    <ul id="recentMatchList" class="ps-3 mb-0 small"></ul>
-                </div>
+            <div class="col-md-4">
+                <h4>排行榜</h4>
+                <table class="table table-bordered table-sm" style="max-width: 260px;">
+                    <thead>
+                        <tr>
+                            <th>名次</th>
+                            <th>玩家</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankBody"></tbody>
+                </table>
+                <a href="ranking.html">手動新增名次</a>
             </div>
         </div>
     </div>
 
-    <div class="bottom-bar text-center">
-        <span id="globalStatusLeft">準備就緒</span>
-    </div>
-
     <script>
+        var size = 15;
+        var board = [];
+        var play = false;
+        var turn = 1;
+        var left = 1;
+        var myColor = 1;
+        var comColor = 2;
+        var blackName = "Player1";
+        var whiteName = "電腦";
+
+        var yourScore = 0;
+        var comScore = 0;
+
+        var winCount = [
+            { name: "陳大頭", wins: 3 },
+            { name: "王阿花", wins: 2 },
+            { name: "張三", wins: 1 }
+        ];
+
+        function whoWin(you, com) {
+            var winner = "";
+            if (you == 1 && com == 1) winner = "沒有人";
+            if (you == 1 && com == 2) winner = "電腦";
+            if (you == 1 && com == 3) winner = "你";
+            if (you == 2 && com == 1) winner = "你";
+            if (you == 2 && com == 2) winner = "沒有人";
+            if (you == 2 && com == 3) winner = "電腦";
+            if (you == 3 && com == 1) winner = "電腦";
+            if (you == 3 && com == 2) winner = "你";
+            if (you == 3 && com == 3) winner = "沒有人";
+            return winner;
+        }
+
+        function convertSymbol(s) {
+            if (s == 1) return "剪刀";
+            if (s == 2) return "石頭";
+            if (s == 3) return "布";
+            return "?";
+        }
+
+        function showRanking() {
+            winCount.sort(function (a, b) {
+                return b.wins - a.wins;
+            });
+            $("#rankBody").empty();
+            for (var i = 0; i < winCount.length; i++) {
+                $("#rankBody").append("<tr><td>第 " + (i + 1) + " 名</td><td>" + winCount[i].name + " (" + winCount[i].wins + "勝)</td></tr>");
+            }
+        }
+
+        function addWin(name) {
+            var found = false;
+            for (var i = 0; i < winCount.length; i++) {
+                if (winCount[i].name == name) {
+                    winCount[i].wins++;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                winCount.push({ name: name, wins: 1 });
+            }
+            showRanking();
+        }
+
+        function initBoard() {
+            $("#board").empty();
+            board = [];
+            for (var i = 0; i < size; i++) {
+                board[i] = [];
+                var tr = $("<tr></tr>");
+                for (var j = 0; j < size; j++) {
+                    board[i][j] = 0;
+                    var td = $("<td></td>").attr("data-r", i).attr("data-c", j);
+                    tr.append(td);
+                }
+                $("#board").append(tr);
+            }
+        }
+
+        function showTurn() {
+            var who = (turn == 1) ? blackName + " (黑子)" : whiteName + " (白子)";
+            $("#statusText").text("目前輪到：" + who + "，這回合還可下 " + left + " 顆");
+        }
+
+        function checkWin(r, c, color) {
+            var dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+            for (var d = 0; d < 4; d++) {
+                var dr = dirs[d][0];
+                var dc = dirs[d][1];
+                var count = 1;
+
+                var nr = r + dr;
+                var nc = c + dc;
+                while (nr >= 0 && nr < size && nc >= 0 && nc < size && board[nr][nc] == color) {
+                    count++;
+                    nr += dr;
+                    nc += dc;
+                }
+
+                nr = r - dr;
+                nc = c - dc;
+                while (nr >= 0 && nr < size && nc >= 0 && nc < size && board[nr][nc] == color) {
+                    count++;
+                    nr -= dr;
+                    nc -= dc;
+                }
+
+                if (count >= 6) return true;
+            }
+            return false;
+        }
+
+        function lineScore(r, c, color) {
+            var dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+            var sum = 0;
+            for (var d = 0; d < 4; d++) {
+                var dr = dirs[d][0];
+                var dc = dirs[d][1];
+                var cnt = 1;
+
+                var nr = r + dr;
+                var nc = c + dc;
+                while (nr >= 0 && nr < size && nc >= 0 && nc < size && board[nr][nc] == color) {
+                    cnt++;
+                    nr += dr;
+                    nc += dc;
+                }
+                nr = r - dr;
+                nc = c - dc;
+                while (nr >= 0 && nr < size && nc >= 0 && nc < size && board[nr][nc] == color) {
+                    cnt++;
+                    nr -= dr;
+                    nc -= dc;
+                }
+
+                if (cnt >= 6) sum += 100000;
+                else if (cnt == 5) sum += 10000;
+                else if (cnt == 4) sum += 2000;
+                else if (cnt == 3) sum += 200;
+                else if (cnt == 2) sum += 20;
+            }
+            return sum;
+        }
+
+        function putStone(r, c) {
+            if (!play || board[r][c] != 0) return;
+
+            board[r][c] = turn;
+            var td = $('#board td[data-r="' + r + '"][data-c="' + c + '"]');
+            if (turn == 1) {
+                td.append('<span class="black-stone"></span>');
+            } else {
+                td.append('<span class="white-stone"></span>');
+            }
+
+            if (checkWin(r, c, turn)) {
+                play = false;
+                var winner = (turn == 1) ? blackName : whiteName;
+                $("#statusText").text(winner + " 贏了！");
+                addWin(winner);
+                alert(winner + " 贏了！");
+                return;
+            }
+
+            left--;
+            if (left == 0) {
+                turn = (turn == 1) ? 2 : 1;
+                left = 2;
+            }
+            showTurn();
+        }
+
+        function comMove() {
+            if (!play || $("#mode").val() != "com" || turn != comColor) return;
+
+            var empty = true;
+            for (var i = 0; i < size; i++) {
+                for (var j = 0; j < size; j++) {
+                    if (board[i][j] != 0) empty = false;
+                }
+            }
+            if (empty) {
+                putStone(7, 7);
+                return;
+            }
+
+            var bestR = 7, bestC = 7, best = -1;
+            for (var r = 0; r < size; r++) {
+                for (var c = 0; c < size; c++) {
+                    if (board[r][c] != 0) continue;
+                    var s = lineScore(r, c, comColor) * 1.1 + lineScore(r, c, myColor) + Math.random() * 3;
+                    if (s > best) {
+                        best = s;
+                        bestR = r;
+                        bestC = c;
+                    }
+                }
+            }
+            putStone(bestR, bestC);
+
+            if (play && turn == comColor) {
+                setTimeout(comMove, 250);
+            }
+        }
+
         $(document).ready(function () {
-            const BOARD_SIZE = 15;
-            const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+            initBoard();
+            showRanking();
 
-            let board = [];
-            let moveHistory = [];
-            let gameActive = false;
-            let aiThinking = false;
+            $(".moraBtn").click(function () {
+                var you = parseInt($(this).attr("data-val"));
+                var com = Math.floor(Math.random() * 3) + 1;
+                var w = whoWin(you, com);
+                if (w == "你") yourScore++;
+                if (w == "電腦") comScore++;
+                $("#myScore").text(yourScore);
+                $("#cScore").text(comScore);
 
-            let currentColor = 1;
-            let stonesLeftInTurn = 1;
-            let blackOwner = "玩家1";
-            let whiteOwner = "電腦";
-            let humanColor = 1;
-            let aiColor = 2;
-            let firstPlayerLabel = "-";
+                var msg = "你出" + convertSymbol(you) + "，電腦出" + convertSymbol(com) + "。贏的是" + w;
+                var pName = $("#playerName").val() || "Player1";
+                var other = ($("#mode").val() == "pvp") ? "Player2" : "電腦";
 
-            function renderSidebarFromStore() {
-                const state = Connect6Store.loadState();
-                $("#playerGameWins").text(state.playerGameWins);
-                $("#comGameWins").text(state.comGameWins);
-                $("#yourMoraScore").text(state.yourMoraScore);
-                $("#comMoraScore").text(state.comMoraScore);
-                renderRankingSidebar(Connect6Store.getSortedRankingArray(state));
-                renderRecentMatches(state.recentMatches);
-            }
-
-            function renderRankingSidebar(ranking) {
-                const $tbody = $("#rankingList").empty();
-                ranking.forEach(item => {
-                    const $tr = $("<tr></tr>");
-                    $tr.append($("<td></td>").text(`第 ${item.rank} 名`));
-                    $tr.append($("<td></td>").text(item.label));
-                    $tbody.append($tr);
-                });
-            }
-
-            function renderRecentMatches(matches) {
-                const $ul = $("#recentMatchList").empty();
-                if (!matches || matches.length === 0) {
-                    $ul.append('<li class="text-muted">尚無對局紀錄</li>');
-                    return;
-                }
-                matches.slice(0, 5).forEach(m => {
-                    $ul.append($("<li></li>").text(`${m.winner} 勝 ${m.loser}（${m.totalMoves} 步）`));
-                });
-            }
-
-            function getMode() { return $("#gameMode").val(); }
-            function getP1Name() { return ($("#player1Name").val() || "玩家1").trim() || "玩家1"; }
-            function getP2Name() {
-                return getMode() === "PvP"
-                    ? (($("#player2Name").val() || "玩家2").trim() || "玩家2")
-                    : "電腦";
-            }
-
-            function initBoardDom() {
-                const $table = $("#board").empty();
-                board = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(0));
-                for (let r = 0; r < BOARD_SIZE; r++) {
-                    const $tr = $("<tr></tr>");
-                    for (let c = 0; c < BOARD_SIZE; c++) {
-                        const $td = $("<td></td>").attr("data-r", r).attr("data-c", c);
-                        $tr.append($td);
-                    }
-                    $table.append($tr);
-                }
-            }
-
-            function resetToMoraPhase() {
-                initBoardDom();
-                moveHistory = [];
-                gameActive = false;
-                aiThinking = false;
-                currentColor = 1;
-                stonesLeftInTurn = 1;
-                firstPlayerLabel = "-";
-
-                $("#board").addClass("board-locked");
-                $("#moraPanel").show();
-                $("#moraResultBox").text("").css("color", "#222");
-                $("#winBanner").addClass("d-none").text("");
-                $("#firstPlayerText").text("-");
-                $("#moveCountText").text("0");
-                $("#turnBadge").text("等待猜拳");
-                $("#stonesLeftBadge").text("請先猜拳");
-                $("#globalStatusLeft").text("準備就緒");
-                $("#undoBtn").prop("disabled", true);
-            }
-
-            function startConnect6Match(p1IsBlack, firstLabel) {
-                initBoardDom();
-                moveHistory = [];
-                gameActive = true;
-                aiThinking = false;
-                currentColor = 1;
-                stonesLeftInTurn = 1;
-                firstPlayerLabel = firstLabel;
-
-                const p1 = getP1Name();
-                const p2 = getP2Name();
-
-                if (p1IsBlack) {
-                    blackOwner = p1;
-                    whiteOwner = p2;
-                    humanColor = 1;
-                    aiColor = 2;
+                if (w == "沒有人") {
+                    $("#moraMsg").text(msg + "，平手再猜一次");
+                } else if (w == "你") {
+                    $("#moraMsg").text(msg + "，" + pName + " 先下！");
+                    blackName = pName;
+                    whiteName = other;
+                    myColor = 1;
+                    comColor = 2;
+                    turn = 1;
+                    left = 1;
+                    play = true;
+                    $("#moraArea").hide();
+                    showTurn();
                 } else {
-                    blackOwner = p2;
-                    whiteOwner = p1;
-                    humanColor = 2;
-                    aiColor = 1;
-                }
-
-                $("#firstPlayerText").text(firstPlayerLabel);
-                $("#winBanner").addClass("d-none").text("");
-                updateTurnUI();
-
-                if (getMode() === "PvE" && currentColor === aiColor) {
-                    triggerAiTurn();
-                }
-            }
-
-            function updateTurnUI() {
-                const owner = currentColor === 1 ? blackOwner : whiteOwner;
-                const colorName = currentColor === 1 ? "黑子" : "白子";
-                const leftText = aiThinking ? "電腦下棋中..." : `還可下 ${stonesLeftInTurn} 顆`;
-
-                $("#turnBadge").text(`目前輪到：${owner}（${colorName}）`);
-                $("#stonesLeftBadge").text(leftText);
-                $("#globalStatusLeft").text(`輪到 ${owner}（${colorName}），${leftText}`);
-                $("#moveCountText").text(moveHistory.length);
-                $("#undoBtn").prop("disabled", !gameActive || aiThinking || moveHistory.length === 0);
-                $("#board").toggleClass("board-locked", !gameActive || aiThinking);
-            }
-
-            function renderStone(r, c, color) {
-                $("#board .stone.last-move").removeClass("last-move");
-                const $td = $(`#board td[data-r='${r}'][data-c='${c}']`);
-                $td.addClass("occupied");
-                const cls = color === 1 ? "stone-black" : "stone-white";
-                $td.append(`<span class="stone ${cls} last-move"></span>`);
-            }
-
-            function removeStoneDom(r, c) {
-                const $td = $(`#board td[data-r='${r}'][data-c='${c}']`);
-                $td.removeClass("occupied").find(".stone").remove();
-            }
-
-            function getWinningLine(r, c, color) {
-                for (const [dr, dc] of DIRS) {
-                    const line = [[r, c]];
-                    let nr = r + dr, nc = c + dc;
-                    while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === color) {
-                        line.push([nr, nc]);
-                        nr += dr;
-                        nc += dc;
-                    }
-                    nr = r - dr;
-                    nc = c - dc;
-                    while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === color) {
-                        line.unshift([nr, nc]);
-                        nr -= dr;
-                        nc -= dc;
-                    }
-                    if (line.length >= 6) return line;
-                }
-                return null;
-            }
-
-            function placeStone(r, c) {
-                if (!gameActive || board[r][c] !== 0) return false;
-
-                const color = currentColor;
-                board[r][c] = color;
-                moveHistory.push({ r, c, color, stonesLeftBefore: stonesLeftInTurn });
-                renderStone(r, c, color);
-
-                const winLine = getWinningLine(r, c, color);
-                if (winLine) {
-                    handleWin(color, winLine);
-                    return true;
-                }
-
-                if (moveHistory.length >= BOARD_SIZE * BOARD_SIZE) {
-                    gameActive = false;
-                    $("#winBanner").removeClass("d-none").text("棋盤下滿了，平手！");
-                    $("#stonesLeftBadge").text("遊戲結束");
-                    $("#globalStatusLeft").text("遊戲結束（平手）");
-                    $("#board").addClass("board-locked");
-                    return true;
-                }
-
-                stonesLeftInTurn--;
-                if (stonesLeftInTurn <= 0) {
-                    currentColor = currentColor === 1 ? 2 : 1;
-                    stonesLeftInTurn = 2;
-                }
-
-                updateTurnUI();
-                return true;
-            }
-
-            function handleWin(winnerColor, winLine) {
-                gameActive = false;
-                aiThinking = false;
-                for (const [wr, wc] of winLine) {
-                    $(`#board td[data-r='${wr}'][data-c='${wc}'] .stone`).addClass("win-stone");
-                }
-
-                const winnerName = winnerColor === 1 ? blackOwner : whiteOwner;
-                const loserName = winnerColor === 1 ? whiteOwner : blackOwner;
-                const colorName = winnerColor === 1 ? "黑子" : "白子";
-
-                $("#winBanner")
-                    .removeClass("d-none")
-                    .text(`${winnerName}（${colorName}）獲勝！（共 ${moveHistory.length} 步）`);
-
-                $("#stonesLeftBadge").text("已分出勝負");
-                $("#globalStatusLeft").text(`${winnerName} 獲勝`);
-                $("#board").addClass("board-locked");
-                $("#undoBtn").prop("disabled", true);
-                $("#moveCountText").text(moveHistory.length);
-
-                const res = Connect6Store.recordWin(winnerName, loserName, getMode(), moveHistory.length, firstPlayerLabel);
-                if (res) {
-                    $("#playerGameWins").text(res.playerGameWins);
-                    $("#comGameWins").text(res.comGameWins);
-                    renderRankingSidebar(res.ranking);
-                    renderRecentMatches(res.recentMatches);
-                }
-            }
-
-            function scoreCellForColor(r, c, color) {
-                let total = 0;
-                for (const [dr, dc] of DIRS) {
-                    let count = 1;
-                    let openEnds = 0;
-
-                    let nr = r + dr, nc = c + dc;
-                    while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === color) {
-                        count++;
-                        nr += dr;
-                        nc += dc;
-                    }
-                    if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === 0) openEnds++;
-
-                    nr = r - dr;
-                    nc = c - dc;
-                    while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === color) {
-                        count++;
-                        nr -= dr;
-                        nc -= dc;
-                    }
-                    if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === 0) openEnds++;
-
-                    if (count >= 6) total += 10000000;
-                    else if (count === 5) total += openEnds > 0 ? 500000 : 10000;
-                    else if (count === 4) total += openEnds === 2 ? 120000 : (openEnds === 1 ? 15000 : 500);
-                    else if (count === 3) total += openEnds === 2 ? 4000 : (openEnds === 1 ? 600 : 50);
-                    else if (count === 2) total += openEnds === 2 ? 300 : (openEnds === 1 ? 60 : 5);
-                    else total += openEnds * 4;
-                }
-                return total;
-            }
-
-            function pickBestAiMove() {
-                if (moveHistory.length === 0) return [7, 7];
-
-                const candidates = new Set();
-                for (const m of moveHistory) {
-                    for (let dr = -2; dr <= 2; dr++) {
-                        for (let dc = -2; dc <= 2; dc++) {
-                            const nr = m.r + dr, nc = m.c + dc;
-                            if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === 0) {
-                                candidates.add(`${nr},${nc}`);
-                            }
-                        }
+                    $("#moraMsg").text(msg + "，" + other + " 先下！");
+                    blackName = other;
+                    whiteName = pName;
+                    myColor = 2;
+                    comColor = 1;
+                    turn = 1;
+                    left = 1;
+                    play = true;
+                    $("#moraArea").hide();
+                    showTurn();
+                    if ($("#mode").val() == "com") {
+                        setTimeout(comMove, 300);
                     }
                 }
-
-                let bestScore = -1;
-                let bestMove = null;
-                const center = Math.floor(BOARD_SIZE / 2);
-
-                for (const key of candidates) {
-                    const [r, c] = key.split(",").map(Number);
-                    const attack = scoreCellForColor(r, c, aiColor);
-                    const defense = scoreCellForColor(r, c, humanColor);
-                    const centerBonus = (BOARD_SIZE - (Math.abs(r - center) + Math.abs(c - center))) * 2;
-                    const score = attack * 1.15 + defense * 1.05 + centerBonus + Math.random() * 5;
-                    if (score > bestScore) {
-                        bestScore = score;
-                        bestMove = [r, c];
-                    }
-                }
-
-                if (!bestMove) {
-                    for (let r = 0; r < BOARD_SIZE; r++) {
-                        for (let c = 0; c < BOARD_SIZE; c++) {
-                            if (board[r][c] === 0) return [r, c];
-                        }
-                    }
-                }
-                return bestMove;
-            }
-
-            function triggerAiTurn() {
-                if (!gameActive || currentColor !== aiColor) return;
-                aiThinking = true;
-                updateTurnUI();
-
-                function stepAi() {
-                    if (!gameActive || currentColor !== aiColor) {
-                        aiThinking = false;
-                        updateTurnUI();
-                        return;
-                    }
-                    const move = pickBestAiMove();
-                    if (!move) {
-                        aiThinking = false;
-                        updateTurnUI();
-                        return;
-                    }
-                    placeStone(move[0], move[1]);
-                    if (gameActive && currentColor === aiColor) {
-                        setTimeout(stepAi, 280);
-                    } else {
-                        aiThinking = false;
-                        updateTurnUI();
-                    }
-                }
-
-                setTimeout(stepAi, 320);
-            }
-
-            $("#gameMode").on("change", function () {
-                const isPvP = $(this).val() === "PvP";
-                $("#player2Label, #player2Name").toggle(isPvP);
-                resetToMoraPhase();
-            });
-
-            $(".mora-btn").on("click", function () {
-                const choice = Number($(this).data("choice"));
-                const res = Connect6Store.playMora(choice);
-                $("#yourMoraScore").text(res.yourMoraScore);
-                $("#comMoraScore").text(res.comMoraScore);
-
-                const p1 = getP1Name();
-                const p2 = getP2Name();
-
-                if (res.winner === "沒有人") {
-                    $("#moraResultBox").css("color", "#856404").text(`${res.message} 平手再猜一次`);
-                } else if (res.winner === "你") {
-                    $("#moraResultBox").css("color", "#198754").text(`${res.message} ${p1} 先下`);
-                    setTimeout(() => {
-                        $("#moraPanel").hide();
-                        startConnect6Match(true, p1);
-                    }, 650);
-                } else {
-                    $("#moraResultBox").css("color", "#dc3545").text(`${res.message} ${p2} 先下`);
-                    setTimeout(() => {
-                        $("#moraPanel").hide();
-                        startConnect6Match(false, p2);
-                    }, 650);
-                }
-            });
-
-            $("#skipMoraBtn").on("click", function () {
-                const p1 = getP1Name();
-                $("#moraPanel").hide();
-                startConnect6Match(true, p1);
-            });
-
-            $("#restartMoraBtn").on("click", function () {
-                resetToMoraPhase();
             });
 
             $("#board").on("click", "td", function () {
-                if (!gameActive || aiThinking) return;
-                if (getMode() === "PvE" && currentColor !== humanColor) return;
+                if (!play) return;
+                if ($("#mode").val() == "com" && turn != myColor) return;
 
-                const r = Number($(this).attr("data-r"));
-                const c = Number($(this).attr("data-c"));
-                if (board[r][c] !== 0) return;
+                var r = parseInt($(this).attr("data-r"));
+                var c = parseInt($(this).attr("data-c"));
+                if (board[r][c] != 0) return;
 
-                placeStone(r, c);
+                putStone(r, c);
 
-                if (gameActive && getMode() === "PvE" && currentColor === aiColor) {
-                    triggerAiTurn();
+                if (play && $("#mode").val() == "com" && turn == comColor) {
+                    setTimeout(comMove, 250);
                 }
             });
 
-            $("#undoBtn").on("click", function () {
-                if (!gameActive || aiThinking || moveHistory.length === 0) return;
-
-                function popOne() {
-                    const last = moveHistory.pop();
-                    board[last.r][last.c] = 0;
-                    removeStoneDom(last.r, last.c);
-                    currentColor = last.color;
-                    stonesLeftInTurn = last.stonesLeftBefore;
-                }
-
-                if (getMode() === "PvE") {
-                    if (moveHistory.length === 1 && moveHistory[0].color === aiColor) return;
-                    while (moveHistory.length > 0 && moveHistory[moveHistory.length - 1].color === aiColor) popOne();
-                    if (moveHistory.length > 0 && moveHistory[moveHistory.length - 1].color === humanColor) popOne();
-                } else {
-                    popOne();
-                }
-
-                $("#board .stone.last-move").removeClass("last-move");
-                if (moveHistory.length > 0) {
-                    const prev = moveHistory[moveHistory.length - 1];
-                    $(`#board td[data-r='${prev.r}'][data-c='${prev.c}'] .stone`).addClass("last-move");
-                }
-                updateTurnUI();
+            $("#resetBtn").click(function () {
+                initBoard();
+                play = false;
+                turn = 1;
+                left = 1;
+                $("#moraMsg").text("");
+                $("#moraArea").show();
+                $("#statusText").text("請先猜拳決定先後手");
             });
-
-            renderSidebarFromStore();
-            resetToMoraPhase();
         });
     </script>
 </body>

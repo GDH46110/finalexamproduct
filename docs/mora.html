@@ -1,73 +1,69 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>猜拳遊戲 - 六子棋</title>
+    <title>猜拳遊戲 - finalexamproduct</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <link href="./style.css?v=2" rel="stylesheet" />
-    <script src="./shared.js?v=2"></script>
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm top-nav mb-3">
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom mb-3">
             <div class="container">
-                <a class="navbar-brand" href="./index.html">六子棋</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navMenu">
+                <a class="navbar-brand" href="index.html">六子棋</a>
+                <div class="navbar-collapse">
                     <ul class="navbar-nav">
-                        <li class="nav-item"><a class="nav-link" href="./index.html">遊戲</a></li>
-                        <li class="nav-item"><a class="nav-link active" href="./mora.html">猜拳</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./ranking.html">排行榜</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="index.html">六子棋</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="mora.html">猜拳</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="ranking.html">排行榜</a></li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
 
-    <div class="container mb-4">
-        <div class="main-box" style="max-width: 520px; margin: 0 auto;">
-            <h4 class="mb-3">猜拳遊戲</h4>
+    <div class="container">
+        <h3>猜拳遊戲</h3>
+        <h4>你的積分 <span id="s1">0</span></h4>
+        <h4>電腦得分 <span id="s2">0</span></h4>
+        <h5 id="msg">來比比看！</h5>
 
-            <p class="mb-1">你的積分：<strong id="yourScore">0</strong></p>
-            <p class="mb-3">電腦得分：<strong id="comScore">0</strong></p>
-
-            <div id="moraMsg" class="alert alert-secondary py-2">來比比看！</div>
-
-            <form id="moraForm" class="mb-2">
-                <div class="mb-3">
-                    <label class="me-3"><input type="radio" name="YourChoice" value="1" checked> 剪刀</label>
-                    <label class="me-3"><input type="radio" name="YourChoice" value="2"> 石頭</label>
-                    <label class="me-3"><input type="radio" name="YourChoice" value="3"> 布</label>
-                </div>
-                <button type="submit" class="btn btn-primary btn-sm px-3">出拳</button>
-                <a href="./index.html" class="btn btn-outline-secondary btn-sm ms-1">回六子棋</a>
-            </form>
+        <div>
+            <label><input type="radio" name="YourChoice" value="1" checked> 剪刀</label>
+            <label><input type="radio" name="YourChoice" value="2"> 石頭</label>
+            <label><input type="radio" name="YourChoice" value="3"> 布</label>
+            <button type="button" id="playBtn">出拳</button>
         </div>
     </div>
 
-    <div class="bottom-bar text-center">
-        <span>猜拳遊戲</span>
-    </div>
-
     <script>
-        $(document).ready(function () {
-            const state = Connect6Store.loadState();
-            $("#yourScore").text(state.yourMoraScore);
-            $("#comScore").text(state.comMoraScore);
+        var yourScore = 0;
+        var comScore = 0;
 
-            $("#moraForm").on("submit", function (e) {
-                e.preventDefault();
-                const choice = Number($("input[name='YourChoice']:checked").val());
-                const res = Connect6Store.playMora(choice);
-                $("#moraMsg").text(res.message);
-                $("#yourScore").text(res.yourMoraScore);
-                $("#comScore").text(res.comMoraScore);
-            });
+        function convertSymbol(s) {
+            if (s == 1) return "剪刀";
+            if (s == 2) return "石頭";
+            if (s == 3) return "布";
+            return "?";
+        }
+
+        function whoWin(you, com) {
+            if (you == com) return "沒有人";
+            if ((you == 1 && com == 3) || (you == 2 && com == 1) || (you == 3 && com == 2)) return "你";
+            return "電腦";
+        }
+
+        $("#playBtn").click(function () {
+            var you = parseInt($("input[name='YourChoice']:checked").val());
+            var com = Math.floor(Math.random() * 3) + 1;
+            var w = whoWin(you, com);
+            if (w == "你") yourScore++;
+            if (w == "電腦") comScore++;
+            $("#s1").text(yourScore);
+            $("#s2").text(comScore);
+            $("#msg").text("你出" + convertSymbol(you) + ", 電腦出" + convertSymbol(com) + "。贏的是" + w);
         });
     </script>
 </body>

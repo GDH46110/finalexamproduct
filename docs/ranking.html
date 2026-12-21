@@ -1,130 +1,67 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>排行榜 - 六子棋</title>
+    <title>排行榜 - finalexamproduct</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <link href="./style.css?v=2" rel="stylesheet" />
-    <script src="./shared.js?v=2"></script>
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm top-nav mb-3">
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom mb-3">
             <div class="container">
-                <a class="navbar-brand" href="./index.html">六子棋</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navMenu">
+                <a class="navbar-brand" href="index.html">六子棋</a>
+                <div class="navbar-collapse">
                     <ul class="navbar-nav">
-                        <li class="nav-item"><a class="nav-link" href="./index.html">遊戲</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./mora.html">猜拳</a></li>
-                        <li class="nav-item"><a class="nav-link active" href="./ranking.html">排行榜</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="index.html">六子棋</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="mora.html">猜拳</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="ranking.html">排行榜</a></li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
 
-    <div class="container mb-4">
-        <div class="row g-3">
-            <div class="col-md-7">
-                <div class="main-box">
-                    <h4 class="mb-3">玩家排行榜</h4>
-
-                    <div id="rankMsg" class="alert alert-info py-2 d-none"></div>
-
-                    <form id="addRankForm" class="mb-3 d-flex flex-wrap align-items-center gap-2">
-                        <span>增加第</span>
-                        <input type="number" min="1" id="rankInput" class="form-control form-control-sm" style="width: 70px;" required />
-                        <span>名，名稱：</span>
-                        <input type="text" id="nameInput" class="form-control form-control-sm" style="width: 150px;" required />
-                        <button type="submit" class="btn btn-primary btn-sm">送出</button>
-                    </form>
-
-                    <table class="table table-bordered table-sm mb-3">
-                        <thead class="table-light">
-                            <tr>
-                                <th style="width: 90px;">名次</th>
-                                <th>玩家</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rankingBody"></tbody>
-                    </table>
-
-                    <a href="./index.html" class="btn btn-outline-secondary btn-sm">回六子棋</a>
-                </div>
-            </div>
-
-            <div class="col-md-5">
-                <div class="side-box">
-                    <div class="section-title">對局紀錄</div>
-                    <p id="emptyMatchMsg" class="text-muted mb-0" style="display: none;">目前還沒有對局紀錄。</p>
-                    <table id="matchTable" class="table table-bordered table-sm mb-0" style="display: none;">
-                        <thead class="table-light">
-                            <tr>
-                                <th>勝方</th>
-                                <th>敗方</th>
-                                <th>步數</th>
-                            </tr>
-                        </thead>
-                        <tbody id="matchBody"></tbody>
-                    </table>
-                </div>
-            </div>
+    <div class="container">
+        <h3>六子棋排行榜</h3>
+        <div>
+            增加第 <input type="text" id="rank" style="width:60px;" /> 名<br />
+            名稱 <input type="text" id="name" style="width:140px; margin-top:4px;" /><br />
+            <button type="button" id="addBtn" style="margin-top:6px;">送出</button>
         </div>
-    </div>
-
-    <div class="bottom-bar text-center">
-        <span>排行榜</span>
+        <br />
+        <ul id="list"></ul>
     </div>
 
     <script>
-        $(document).ready(function () {
-            function renderAll() {
-                const state = Connect6Store.loadState();
-                const ranking = Connect6Store.getSortedRankingArray(state);
-                const $rb = $("#rankingBody").empty();
-                ranking.forEach(item => {
-                    const $tr = $("<tr></tr>");
-                    $tr.append($("<td></td>").text(`第 ${item.rank} 名`));
-                    $tr.append($("<td></td>").text(item.label));
-                    $rb.append($tr);
-                });
+        var ranks = {
+            1: "陳大頭 (3勝)",
+            2: "王阿花 (2勝)",
+            3: "張三 (1勝)"
+        };
 
-                const matches = state.recentMatches || [];
-                if (matches.length === 0) {
-                    $("#emptyMatchMsg").show();
-                    $("#matchTable").hide();
-                } else {
-                    $("#emptyMatchMsg").hide();
-                    $("#matchTable").show();
-                    const $mb = $("#matchBody").empty();
-                    matches.slice(0, 10).forEach(m => {
-                        const $tr = $("<tr></tr>");
-                        $tr.append($("<td></td>").text(m.winner));
-                        $tr.append($("<td></td>").text(m.loser));
-                        $tr.append($("<td></td>").text(m.totalMoves));
-                        $mb.append($tr);
-                    });
-                }
+        function render() {
+            $("#list").empty();
+            var keys = Object.keys(ranks).sort(function (a, b) { return a - b; });
+            for (var i = 0; i < keys.length; i++) {
+                var k = keys[i];
+                $("#list").append("<li>第 " + k + " 名：" + ranks[k] + "</li>");
             }
+        }
 
-            renderAll();
+        render();
 
-            $("#addRankForm").on("submit", function (e) {
-                e.preventDefault();
-                const res = Connect6Store.addOrUpdateRank($("#rankInput").val(), $("#nameInput").val());
-                $("#rankMsg").removeClass("d-none").text(res.message);
-                if (res.ok) {
-                    $("#rankInput").val("");
-                    $("#nameInput").val("");
-                    renderAll();
-                }
-            });
+        $("#addBtn").click(function () {
+            var r = parseInt($("#rank").val());
+            var n = $("#name").val();
+            if (r > 0 && n != "") {
+                ranks[r] = n;
+                $("#rank").val("");
+                $("#name").val("");
+                render();
+            }
         });
     </script>
 </body>
